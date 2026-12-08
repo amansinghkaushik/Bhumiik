@@ -16,6 +16,7 @@ const SORT_OPTIONS = [
 
 export function ProductListingPage({
   initialSearch = '',
+  ready = true,
   cartCount = 0,
   onCartClick,
   onNavigate,
@@ -30,19 +31,24 @@ export function ProductListingPage({
   const pageRef = useRef(null)
 
   useEffect(() => {
+    if (!ready) return undefined
     const ctx = gsap.context(() => {
-      gsap.from('.plp-hero-fade', {
-        y: 22,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.1,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-      })
+      gsap.fromTo(
+        '.plp-hero-fade',
+        { y: 18, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.55,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        },
+      )
     }, pageRef)
 
     return () => ctx.revert()
-  }, [])
+  }, [ready])
 
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase()
@@ -94,8 +100,8 @@ export function ProductListingPage({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <StaggeredHeading
             as="h1"
-            active={true}
-            delaySec={0.05}
+            active={ready}
+            delaySec={0.04}
             lines={['Our Makhana', 'Collection']}
             className="font-atelier font-normal text-[#05350d] text-[clamp(3.25rem,8vw,6.75rem)] leading-[0.84]"
           />
@@ -121,11 +127,10 @@ export function ProductListingPage({
                   key={category.id}
                   type="button"
                   onClick={() => setActiveCategory(category.id)}
-                  className={`h-[40px] px-4 rounded-full font-inter font-medium text-[13px] transition-colors cursor-pointer whitespace-nowrap ${
-                    isActive
-                      ? 'bg-[#05350d] text-white'
-                      : 'bg-[#bfe0c6] text-[#05350d] hover:bg-[#b1dab9]'
-                  }`}
+                  className={`h-[40px] px-4 rounded-full font-inter font-medium text-[13px] transition-colors cursor-pointer whitespace-nowrap ${isActive
+                    ? 'bg-[#05350d] text-white'
+                    : 'bg-[#bfe0c6] text-[#05350d] hover:bg-[#b1dab9]'
+                    }`}
                 >
                   {category.label}
                 </button>

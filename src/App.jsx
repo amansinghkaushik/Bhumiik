@@ -47,6 +47,7 @@ function App() {
   const [heroReady, setHeroReady] = useState(!initialIsHome)
   const [showPreloader, setShowPreloader] = useState(initialIsHome)
   const [pageTransition, setPageTransition] = useState(null)
+  const [subpageReady, setSubpageReady] = useState(true)
 
   const routeRef = useRef(route)
   const transitionSeqRef = useRef(0)
@@ -74,6 +75,7 @@ function App() {
     function onPopState() {
       const next = parseRoute()
       setRoute(next)
+      setSubpageReady(true)
       setPageTransition(null)
       if (next.view === 'home') {
         setShowPreloader(false)
@@ -97,6 +99,7 @@ function App() {
     }
 
     setCartOpen(false)
+    setSubpageReady(false)
     setRoute(nextRoute)
 
     if (nextRoute.view === 'home') {
@@ -117,7 +120,12 @@ function App() {
     }
   }, [])
 
+  const handleTransitionExitStart = useCallback(() => {
+    setSubpageReady(true)
+  }, [])
+
   const handleTransitionComplete = useCallback((finishedId) => {
+    setSubpageReady(true)
     setPageTransition((cur) => (cur?.id === finishedId ? null : cur))
   }, [])
 
@@ -234,6 +242,7 @@ function App() {
       <PageTransition
         transition={pageTransition}
         onMidpoint={applyPendingRoute}
+        onExitStart={handleTransitionExitStart}
         onComplete={handleTransitionComplete}
       />
 
@@ -241,6 +250,7 @@ function App() {
         <ProductListingPage
           key={route.searchQuery}
           initialSearch={route.searchQuery}
+          ready={subpageReady}
           cartCount={totalCartCount}
           onCartClick={() => setCartOpen(true)}
           onNavigate={navigate}
@@ -251,6 +261,7 @@ function App() {
         <ProductDetailPage
           key={route.product.id}
           product={route.product}
+          ready={subpageReady}
           cartCount={totalCartCount}
           onCartClick={() => setCartOpen(true)}
           onNavigate={navigate}

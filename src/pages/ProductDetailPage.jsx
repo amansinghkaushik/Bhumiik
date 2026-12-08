@@ -18,6 +18,7 @@ import { gsap } from '../lib/gsap'
 
 export function ProductDetailPage({
   product,
+  ready = true,
   cartCount = 0,
   onCartClick,
   onNavigate,
@@ -34,19 +35,24 @@ export function ProductDetailPage({
   const pageRef = useRef(null)
 
   useEffect(() => {
+    if (!ready) return undefined
     const ctx = gsap.context(() => {
-      gsap.from('.pdp-reveal', {
-        y: 20,
-        opacity: 0,
-        duration: 0.65,
-        stagger: 0.07,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-      })
+      gsap.fromTo(
+        '.pdp-reveal',
+        { y: 18, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.55,
+          stagger: 0.06,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        },
+      )
     }, pageRef)
 
     return () => ctx.revert()
-  }, [product?.id])
+  }, [product?.id, ready])
 
   const relatedProducts = useMemo(() => {
     if (!product) return PRODUCTS.slice(0, 3)
@@ -224,8 +230,8 @@ export function ProductDetailPage({
             <div className="pdp-reveal">
               <StaggeredHeading
                 as="h1"
-                active={true}
-                delaySec={0.05}
+                active={ready}
+                delaySec={0.04}
                 lines={[product.name]}
                 className="font-atelier font-normal text-[#05350d] text-[clamp(2.75rem,5.4vw,4.75rem)] leading-[0.88]"
               />
