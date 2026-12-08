@@ -26,9 +26,9 @@ export function ProductCard({
     <article
       id={product.anchor}
       onClick={handleCardClick}
-      className={`product-card group flex flex-col gap-[20px] cursor-pointer ${className}`}
+      className={`product-card group bg-[#fbfcf7] rounded-[24px] p-[16px] pb-[24px] flex flex-col gap-[24px] cursor-pointer transition-shadow duration-300 hover:shadow-[0_18px_42px_rgba(5,53,13,0.1)] ${className}`}
     >
-      <div className="relative w-full aspect-[392/332] rounded-[20px] overflow-hidden bg-[#eef3ec] transition-shadow duration-300 group-hover:shadow-[0_16px_38px_rgba(5,53,13,0.14)]">
+      <div className="relative w-full aspect-[392/332] rounded-[16px] overflow-hidden bg-[#eef3ec]">
         <img
           src={product.image}
           alt={`${product.name} roasted makhana pouch`}
@@ -41,7 +41,7 @@ export function ProductCard({
         )}
       </div>
 
-      <div className="px-[4px] flex flex-col gap-[16px] flex-1 justify-between">
+      <div className="px-[8px] flex flex-col gap-[16px] flex-1 justify-between">
         <div className="flex flex-col gap-[8px]">
           <h3 className="font-inter font-semibold text-[24px] leading-[32px] text-[#05350d] group-hover:text-[#084a13] transition-colors">
             <a
