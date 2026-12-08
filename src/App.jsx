@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { CartDrawer } from './components/CartDrawer'
 import { ChooseMakhanaSection } from './components/ChooseMakhanaSection'
 import { FaqSection } from './components/FaqSection'
@@ -7,6 +7,7 @@ import { FindFlavorSection } from './components/FindFlavorSection'
 import { Footer } from './components/Footer'
 import { HappyCustomersSection } from './components/HappyCustomersSection'
 import { HeroSection } from './components/HeroSection'
+import { PageTransition } from './components/PageTransition'
 import { Preloader } from './components/Preloader'
 import { PromoRibbon } from './components/PromoRibbon'
 import { WhyBhumiikSection } from './components/WhyBhumiikSection'
@@ -45,6 +46,19 @@ function App() {
   const [heroBgReady, setHeroBgReady] = useState(!initialIsHome)
   const [heroReady, setHeroReady] = useState(!initialIsHome)
   const [showPreloader, setShowPreloader] = useState(initialIsHome)
+  const [pageTransition, setPageTransition] = useState(null)
+
+  const routeRef = useRef(route)
+  const transitionSeqRef = useRef(0)
+  const activeTransitionRef = useRef(null)
+
+  useEffect(() => {
+    routeRef.current = route
+  }, [route])
+
+  useEffect(() => {
+    activeTransitionRef.current = pageTransition
+  }, [pageTransition])
 
   const handleRevealStart = useCallback(() => {
     setHeroBgReady(true)
@@ -60,6 +74,7 @@ function App() {
     function onPopState() {
       const next = parseRoute()
       setRoute(next)
+      setPageTransition(null)
       if (next.view === 'home') {
         setShowPreloader(false)
         setHeroBgReady(true)
@@ -71,34 +86,71 @@ function App() {
     return () => window.removeEventListener('popstate', onPopState)
   }, [])
 
-  const navigate = useCallback((to) => {
-    const url = new URL(to, window.location.origin)
-    const targetFull = `${url.pathname}${url.search}${url.hash}`
-    const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`
+  const applyPendingRoute = useCallback(() => {
+    const pending = activeTransitionRef.current
+    if (!pending) return
 
+    const { targetFull, nextRoute, hash } = pending
+    const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`
     if (targetFull !== currentFull) {
       window.history.pushState({}, '', targetFull)
     }
 
-    const nextRoute = parseRoute(targetFull)
+    setCartOpen(false)
     setRoute(nextRoute)
 
     if (nextRoute.view === 'home') {
       setShowPreloader(false)
       setHeroBgReady(true)
       setHeroReady(true)
-      if (url.hash) {
+      if (hash) {
         window.setTimeout(() => {
           document
-            .getElementById(url.hash.slice(1))
-            ?.scrollIntoView({ behavior: 'smooth' })
-        }, 60)
+            .getElementById(hash.slice(1))
+            ?.scrollIntoView({ behavior: 'auto' })
+        }, 40)
       } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' })
+        window.scrollTo({ top: 0, behavior: 'auto' })
       }
     } else {
       window.scrollTo({ top: 0, behavior: 'auto' })
     }
+  }, [])
+
+  const handleTransitionComplete = useCallback((finishedId) => {
+    setPageTransition((cur) => (cur?.id === finishedId ? null : cur))
+  }, [])
+
+  const navigate = useCallback((to) => {
+    const url = new URL(to, window.location.origin)
+    const targetFull = `${url.pathname}${url.search}${url.hash}`
+    const nextRoute = parseRoute(targetFull)
+
+    // Same-page hash or top scroll on Home doesn't need a curtain transition
+    if (routeRef.current.view === 'home' && nextRoute.view === 'home') {
+      const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`
+      if (targetFull !== currentFull) {
+        window.history.pushState({}, '', targetFull)
+      }
+      if (url.hash) {
+        document
+          .getElementById(url.hash.slice(1))
+          ?.scrollIntoView({ behavior: 'smooth' })
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+      return
+    }
+
+    if (activeTransitionRef.current) return
+
+    transitionSeqRef.current += 1
+    setPageTransition({
+      id: transitionSeqRef.current,
+      targetFull,
+      nextRoute,
+      hash: url.hash,
+    })
   }, [])
 
   const handleSelectProduct = useCallback(
@@ -178,6 +230,12 @@ function App() {
           onComplete={handlePreloaderComplete}
         />
       )}
+
+      <PageTransition
+        transition={pageTransition}
+        onMidpoint={applyPendingRoute}
+        onComplete={handleTransitionComplete}
+      />
 
       {route.view === 'listing' ? (
         <ProductListingPage
