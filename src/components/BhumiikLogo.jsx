@@ -1,7 +1,9 @@
-export function BhumiikLogo({ className = '' }) {
+export function BhumiikLogo({ className = '', tone = 'light' }) {
+  const colorClass = tone === 'dark' ? 'text-[#05350d]' : 'text-white'
+
   return (
     <div
-      className={`inline-flex flex-col select-none text-white ${className}`}
+      className={`inline-flex flex-col select-none ${colorClass} ${className}`}
       role="img"
       aria-label="Bhumiik — The Essence Of Purity"
     >

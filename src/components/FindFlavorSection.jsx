@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { ArrowRight } from 'lucide-react'
 import cartAltIcon from '../assets/icons/cart-alt.svg'
+import { getProductById } from '../data/products'
 import { gsap } from '../lib/gsap'
 import { StaggeredHeading } from './StaggeredHeading'
 import achariBag from '../assets/images/flavors/achari-bag.png'
@@ -105,7 +107,13 @@ function getFlavorAt(absIndex) {
   return FLAVORS[((absIndex % count) + count) % count]
 }
 
-function FloatingShopCard({ flavor, addedId, onShopNow, className = '' }) {
+function FloatingShopCard({
+  flavor,
+  addedId,
+  onShopNow,
+  onViewDetails,
+  className = '',
+}) {
   const isAdded = addedId === flavor.id
   return (
     <div
@@ -113,9 +121,13 @@ function FloatingShopCard({ flavor, addedId, onShopNow, className = '' }) {
       className={`bg-white/55 backdrop-blur-xl backdrop-saturate-150 border border-white/70 ring-1 ring-[#05350d]/10 rounded-[24px] p-6 shadow-[0_20px_48px_-12px_rgba(5,53,13,0.22),inset_0_1px_0_rgba(255,255,255,0.8)] flex flex-col gap-3 items-start cursor-default ${className}`}
     >
       <div className="flex items-start justify-between gap-3 w-full">
-        <h3 className="font-inter font-semibold text-[22px] leading-[1.2] tracking-[-0.02em] text-[#05350d]">
+        <button
+          type="button"
+          onClick={() => onViewDetails && onViewDetails(flavor)}
+          className="text-left font-inter font-semibold text-[22px] leading-[1.2] tracking-[-0.02em] text-[#05350d] hover:text-[#084a13] hover:underline underline-offset-4 cursor-pointer"
+        >
           {flavor.name}
-        </h3>
+        </button>
         <span className="shrink-0 mt-0.5 px-2.5 py-1 rounded-full bg-[#05350d]/10 font-inter font-medium text-[12px] leading-none text-[#05350d]">
           {flavor.weight}
         </span>
@@ -125,14 +137,27 @@ function FloatingShopCard({ flavor, addedId, onShopNow, className = '' }) {
         {flavor.tagline}
       </p>
 
-      <div className="w-full pt-3 mt-1 border-t border-[#05350d]/10 flex flex-col gap-3.5">
-        <div className="flex items-baseline gap-1.5 whitespace-nowrap">
-          <p className="font-inter font-semibold text-[26px] leading-none tracking-[-0.02em] text-[#05350d]">
-            ₹{flavor.price}
-          </p>
-          <span className="font-inter font-normal text-[12.5px] text-[#536558]">
-            / pack
-          </span>
+      <div className="w-full pt-3 mt-1 border-t border-[#05350d]/10 flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2 w-full">
+          <div className="flex items-baseline gap-1.5 whitespace-nowrap">
+            <p className="font-inter font-semibold text-[26px] leading-none tracking-[-0.02em] text-[#05350d]">
+              ₹{flavor.price}
+            </p>
+            <span className="font-inter font-normal text-[12.5px] text-[#536558]">
+              / pack
+            </span>
+          </div>
+
+          {onViewDetails && (
+            <button
+              type="button"
+              onClick={() => onViewDetails(flavor)}
+              className="inline-flex items-center gap-1 font-inter font-medium text-[12.5px] text-[#05350d] hover:underline underline-offset-4 cursor-pointer"
+            >
+              <span>View pack</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
         <button
@@ -159,7 +184,7 @@ function FloatingShopCard({ flavor, addedId, onShopNow, className = '' }) {
   )
 }
 
-export function FindFlavorSection({ onAddToCart }) {
+export function FindFlavorSection({ onAddToCart, onSelectProduct }) {
   // Start at index 2 (Achari) so initial render matches the Figma frame
   const [step, setStep] = useState(2)
   const [dragProgress, setDragProgress] = useState(0)
@@ -291,13 +316,23 @@ export function FindFlavorSection({ onAddToCart }) {
   }
 
   function handleShopNow(flavor) {
-    if (onAddToCart) {
-      onAddToCart(flavor)
+    const matchedProduct = getProductById(flavor.id)
+    if (onAddToCart && matchedProduct) {
+      onAddToCart(matchedProduct, 'single', 1)
+    } else if (onAddToCart) {
+      onAddToCart(flavor, 'single', 1)
     }
     setAddedId(flavor.id)
     window.setTimeout(() => {
       setAddedId((cur) => (cur === flavor.id ? null : cur))
     }, 1200)
+  }
+
+  function handleViewDetails(flavor) {
+    const matchedProduct = getProductById(flavor.id)
+    if (onSelectProduct && matchedProduct) {
+      onSelectProduct(matchedProduct)
+    }
   }
 
   const slotRange = [-3, -2, -1, 0, 1, 2, 3]
@@ -392,6 +427,7 @@ export function FindFlavorSection({ onAddToCart }) {
             flavor={activeMiddleFlavor}
             addedId={addedId}
             onShopNow={handleShopNow}
+            onViewDetails={onSelectProduct ? handleViewDetails : undefined}
           />
         </div>
       </div>
@@ -446,6 +482,7 @@ export function FindFlavorSection({ onAddToCart }) {
               flavor={activeMiddleFlavor}
               addedId={addedId}
               onShopNow={handleShopNow}
+              onViewDetails={onSelectProduct ? handleViewDetails : undefined}
               className="w-full"
             />
           </div>

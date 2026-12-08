@@ -3,27 +3,40 @@ import { ChevronDown, Menu, Search, ShoppingCart, X } from 'lucide-react'
 import { BhumiikLogo } from './BhumiikLogo'
 
 const NAV_ITEMS = [
-  { label: 'HOME', href: '#home' },
-  { label: 'BULK ORDER', href: '#bulk-order' },
+  { label: 'HOME', href: '/' },
+  { label: 'BULK ORDER', href: '/#bulk-order' },
   {
     label: 'PRODUCTS',
-    href: '#products',
+    href: '/products',
     children: [
-      { label: 'Cream & Onion Makhana', href: '#cream-onion' },
-      { label: 'Mint Makhana', href: '#mint' },
-      { label: 'Achari Makhana', href: '#achari' },
+      { label: 'All Makhana Flavours', href: '/products' },
+      { label: 'Himalayan Pink Salt', href: '/products/himalayan-pink-salt' },
+      { label: 'Peri Peri', href: '/products/peri-peri' },
+      { label: 'Cream & Onion', href: '/products/cream-onion' },
+      { label: 'Tangy Tomato', href: '/products/tangy-tomato' },
+      { label: 'Achari Makhana', href: '/products/achari' },
+      { label: 'Mint Makhana', href: '/products/mint' },
     ],
   },
-  { label: 'ABOUT US', href: '#about' },
-  { label: 'CONTACT US', href: '#contact' },
+  { label: 'ABOUT US', href: '/#about' },
+  { label: 'CONTACT US', href: '/#contact' },
 ]
 
 export function Navbar({
   cartCount = 0,
   onCartClick,
   onSearchSubmit,
+  onNavigate,
+  tone = 'light',
   className = '',
 }) {
+  const isDarkInk = tone === 'dark'
+  const linkColor = isDarkInk
+    ? 'text-[#05350d]/90 hover:text-[#05350d]'
+    : 'text-white/95 hover:text-white'
+  const popoverSurface = isDarkInk
+    ? 'bg-[#fbfcf7]/95 backdrop-blur-md border border-[#05350d]/15'
+    : 'bg-[#2a0707]/95 backdrop-blur-md border border-white/15'
   const [productsOpen, setProductsOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -57,10 +70,21 @@ export function Navbar({
     }
   }, [])
 
+  function handleLinkClick(e, href) {
+    setProductsOpen(false)
+    setMobileOpen(false)
+    if (onNavigate && href.startsWith('/')) {
+      e.preventDefault()
+      onNavigate(href)
+    }
+  }
+
   function handleSearchForm(e) {
     e.preventDefault()
     if (onSearchSubmit) {
       onSearchSubmit(searchQuery)
+    } else if (onNavigate && searchQuery.trim()) {
+      onNavigate(`/products?q=${encodeURIComponent(searchQuery.trim())}`)
     }
     setSearchOpen(false)
   }
@@ -73,11 +97,12 @@ export function Navbar({
       >
         {/* Left: Brand logo */}
         <a
-          href="#home"
-          className="text-white hover:opacity-95 transition-opacity shrink-0"
+          href="/"
+          onClick={(e) => handleLinkClick(e, '/')}
+          className="hover:opacity-90 transition-opacity shrink-0"
           aria-label="Bhumiik Home"
         >
-          <BhumiikLogo />
+          <BhumiikLogo tone={tone} />
         </a>
 
         {/* Center: Desktop navigation links */}
@@ -90,7 +115,7 @@ export function Navbar({
                   onClick={() => setProductsOpen((prev) => !prev)}
                   aria-expanded={productsOpen}
                   aria-haspopup="true"
-                  className="inline-flex items-center gap-1 font-sf text-[12px] font-medium uppercase tracking-[0.03em] text-white/95 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                  className={`inline-flex items-center gap-1 font-sf text-[12px] font-medium uppercase tracking-[0.03em] transition-colors cursor-pointer whitespace-nowrap ${linkColor}`}
                 >
                   <span>{item.label}</span>
                   <ChevronDown
@@ -103,13 +128,27 @@ export function Navbar({
                 </button>
 
                 {productsOpen && (
-                  <div className="absolute left-1/2 -translate-x-1/2 top-full mt-3 w-52 rounded-xl bg-[#2a0707]/95 backdrop-blur-md border border-white/15 py-1.5 shadow-xl">
-                    {item.children.map((sub) => (
+                  <div
+                    className={`absolute left-1/2 -translate-x-1/2 top-full mt-3 w-56 rounded-xl py-1.5 shadow-xl ${popoverSurface}`}
+                  >
+                    {item.children.map((sub, idx) => (
                       <a
                         key={sub.label}
                         href={sub.href}
-                        onClick={() => setProductsOpen(false)}
-                        className="block px-4 py-2 font-sf text-[13px] text-white/90 hover:text-white hover:bg-white/10 transition-colors"
+                        onClick={(e) => handleLinkClick(e, sub.href)}
+                        className={`block px-4 py-2 font-sf text-[13px] transition-colors ${
+                          isDarkInk
+                            ? 'text-[#05350d]/85 hover:text-[#05350d] hover:bg-[#d1ead6]/60'
+                            : 'text-white/90 hover:text-white hover:bg-white/10'
+                        } ${
+                          idx === 0
+                            ? `font-medium border-b mb-1 ${
+                                isDarkInk
+                                  ? 'border-[#05350d]/10'
+                                  : 'border-white/10'
+                              }`
+                            : ''
+                        }`}
                       >
                         {sub.label}
                       </a>
@@ -121,7 +160,8 @@ export function Navbar({
               <li key={item.label}>
                 <a
                   href={item.href}
-                  className="font-sf text-[12px] font-medium uppercase tracking-[0.03em] text-white/95 hover:text-white transition-colors whitespace-nowrap"
+                  onClick={(e) => handleLinkClick(e, item.href)}
+                  className={`font-sf text-[12px] font-medium uppercase tracking-[0.03em] transition-colors whitespace-nowrap ${linkColor}`}
                 >
                   {item.label}
                 </a>
@@ -137,7 +177,7 @@ export function Navbar({
             type="button"
             onClick={onCartClick}
             aria-label="Shopping cart"
-            className="relative text-white/95 hover:text-white transition-opacity cursor-pointer p-1 -m-1"
+            className={`relative transition-opacity cursor-pointer p-1 -m-1 ${linkColor}`}
           >
             <ShoppingCart
               className="w-[18px] h-[18px]"
@@ -145,7 +185,13 @@ export function Navbar({
               aria-hidden="true"
             />
             {cartCount > 0 && (
-              <span className="absolute -top-1 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-white text-[#6a0d0d] font-sf text-[10px] font-semibold flex items-center justify-center leading-none">
+              <span
+                className={`absolute -top-1 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full font-sf text-[10px] font-semibold flex items-center justify-center leading-none ${
+                  isDarkInk
+                    ? 'bg-[#05350d] text-white'
+                    : 'bg-white text-[#6a0d0d]'
+                }`}
+              >
                 {cartCount}
               </span>
             )}
@@ -158,7 +204,7 @@ export function Navbar({
               onClick={() => setSearchOpen((prev) => !prev)}
               aria-label="Search"
               aria-expanded={searchOpen}
-              className="text-white/95 hover:text-white transition-opacity cursor-pointer p-1 -m-1"
+              className={`transition-opacity cursor-pointer p-1 -m-1 ${linkColor}`}
             >
               <Search
                 className="w-[18px] h-[18px]"
@@ -170,7 +216,7 @@ export function Navbar({
             {searchOpen && (
               <form
                 onSubmit={handleSearchForm}
-                className="absolute right-0 top-full mt-3 w-64 rounded-full bg-[#2a0707]/95 backdrop-blur-md border border-white/20 p-1.5 flex items-center shadow-xl"
+                className={`absolute right-0 top-full mt-3 w-64 rounded-full p-1.5 flex items-center shadow-xl ${popoverSurface}`}
               >
                 <input
                   type="search"
@@ -178,7 +224,11 @@ export function Navbar({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search flavours..."
                   autoFocus
-                  className="w-full bg-transparent px-3 py-1 font-sf text-[13px] text-white placeholder:text-white/55 focus:outline-none"
+                  className={`w-full bg-transparent px-3 py-1 font-sf text-[13px] focus:outline-none ${
+                    isDarkInk
+                      ? 'text-[#05350d] placeholder:text-[#536558]'
+                      : 'text-white placeholder:text-white/55'
+                  }`}
                 />
               </form>
             )}
@@ -190,7 +240,9 @@ export function Navbar({
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle menu"
             aria-expanded={mobileOpen}
-            className="md:hidden text-white p-1 -m-1 cursor-pointer"
+            className={`md:hidden p-1 -m-1 cursor-pointer ${
+              isDarkInk ? 'text-[#05350d]' : 'text-white'
+            }`}
           >
             {mobileOpen ? (
               <X className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
@@ -203,14 +255,18 @@ export function Navbar({
 
       {/* Mobile drawer */}
       {mobileOpen && (
-        <div className="md:hidden mx-6 mt-1 rounded-2xl bg-[#2a0707]/95 backdrop-blur-md border border-white/15 p-4 shadow-2xl">
+        <div className={`md:hidden mx-6 mt-1 rounded-2xl p-4 shadow-2xl ${popoverSurface}`}>
           <ul className="flex flex-col gap-2">
             {NAV_ITEMS.map((item) => (
               <li key={item.label}>
                 <a
                   href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="block py-2 px-3 rounded-lg font-sf text-[13px] font-medium uppercase tracking-[0.04em] text-white/95 hover:bg-white/10 transition-colors"
+                  onClick={(e) => handleLinkClick(e, item.href)}
+                  className={`block py-2 px-3 rounded-lg font-sf text-[13px] font-medium uppercase tracking-[0.04em] transition-colors ${
+                    isDarkInk
+                      ? 'text-[#05350d] hover:bg-[#d1ead6]/70'
+                      : 'text-white/95 hover:bg-white/10'
+                  }`}
                 >
                   {item.label}
                 </a>

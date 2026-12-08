@@ -134,9 +134,11 @@ function CalloutOverlay() {
 
 export function HeroSection({
   ready = true,
+  revealBg = true,
   cartCount = 0,
   onCartClick,
   onSearchSubmit,
+  onNavigate,
   onShopNow,
   howItsMadeHref = '#how-its-made',
 }) {
@@ -157,8 +159,10 @@ export function HeroSection({
         gsap.set(headEl, { strokeDasharray: len, strokeDashoffset: len })
       })
 
-      if (!ready) {
+      if (!revealBg) {
         gsap.set('.hero-bg-reveal', { opacity: 0, scale: 1.06 })
+      }
+      if (!ready) {
         gsap.set('.hero-navbar-reveal', { opacity: 0, y: -18 })
         gsap.set('.hero-callout-item', { opacity: 0 })
         gsap.set('.hero-cta-reveal', { opacity: 0, x: -24 })
@@ -166,39 +170,44 @@ export function HeroSection({
     }, heroRef)
 
     return () => ctx.revert()
-  }, [ready])
+  }, [ready, revealBg])
 
-  // Choreographed entrance sequence after preloader moves up:
-  // 1) Hero image -> 2) Navbar -> 3) Arrows & arrow text -> 4) Bottom heading & top CTA
+  // Reveal hero background right as Preloader slides up
+  useEffect(() => {
+    if (!revealBg) return
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.hero-bg-reveal',
+        { opacity: 0, scale: 1.06 },
+        { opacity: 1, scale: 1, duration: 0.9, ease: 'power2.out' },
+      )
+    }, heroRef)
+    return () => ctx.revert()
+  }, [revealBg])
+
+  // Choreographed foreground entrance after preloader disappears:
+  // 1) Navbar -> 2) Arrows & arrow text -> 3) Bottom heading & top CTA
   useEffect(() => {
     if (!ready) return
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline()
 
-      // 1. Hero image reveal
-      tl.fromTo(
-        '.hero-bg-reveal',
-        { opacity: 0, scale: 1.06 },
-        { opacity: 1, scale: 1, duration: 0.85, ease: 'power2.out' },
-        0.05,
-      )
-
-      // 2. Navbar reveal
+      // 1. Navbar reveal
       tl.fromTo(
         '.hero-navbar-reveal',
         { opacity: 0, y: -18 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.65,
+          duration: 0.6,
           ease: 'power3.out',
           clearProps: 'transform',
         },
-        0.45,
+        0.05,
       )
 
-      // 3. Arrows draw from 0 to full length + arrow text
+      // 2. Arrows draw from 0 to full length + arrow text
       const arrowPaths = heroRef.current?.querySelectorAll('.hero-arrow-path')
       arrowPaths?.forEach((pathEl, index) => {
         const len = pathEl.getTotalLength()
@@ -206,7 +215,7 @@ export function HeroSection({
         tl.to(
           pathEl,
           { strokeDashoffset: 0, duration: 0.85, ease: 'power2.inOut' },
-          0.85 + index * 0.14,
+          0.4 + index * 0.14,
         )
       })
 
@@ -217,7 +226,7 @@ export function HeroSection({
         tl.to(
           headEl,
           { strokeDashoffset: 0, duration: 0.25, ease: 'power2.out' },
-          1.55 + index * 0.14,
+          1.1 + index * 0.14,
         )
       })
 
@@ -225,10 +234,10 @@ export function HeroSection({
         '.hero-callout-item',
         { opacity: 0 },
         { opacity: 1, duration: 0.55, stagger: 0.14, ease: 'power2.out' },
-        1.5,
+        1.05,
       )
 
-      // 4. Top CTA paragraph & button
+      // 3. Top CTA paragraph & button
       tl.fromTo(
         '.hero-cta-reveal',
         { x: -24, opacity: 0 },
@@ -240,7 +249,7 @@ export function HeroSection({
           ease: 'power3.out',
           clearProps: 'transform',
         },
-        1.75,
+        1.3,
       )
 
       // Parallax depth when scrolling past the hero section
@@ -303,6 +312,7 @@ export function HeroSection({
           cartCount={cartCount}
           onCartClick={onCartClick}
           onSearchSubmit={onSearchSubmit}
+          onNavigate={onNavigate}
         />
       </div>
 
@@ -329,7 +339,7 @@ export function HeroSection({
         <StaggeredHeading
           as="h1"
           active={ready}
-          delaySec={1.65}
+          delaySec={1.2}
           lines={['Taste of', 'Tradition & Purity']}
           className="font-atelier font-normal text-white tracking-[-0.01em] leading-[0.88] text-[clamp(3rem,6.3vw,5.75rem)] drop-shadow-[0_2px_12px_rgba(0,0,0,0.12)]"
         />

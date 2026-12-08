@@ -25,38 +25,38 @@ const FOOTER_COLUMNS = [
   {
     title: 'SHOP',
     links: [
-      { label: 'All Products', href: '#products' },
-      { label: 'Pink Salt', href: '#pink-salt' },
-      { label: 'Peri Peri', href: '#peri-peri' },
-      { label: 'Cream & Onion', href: '#cream-onion' },
-      { label: 'Achari & Mint', href: '#mint' },
+      { label: 'All Products', href: '/products' },
+      { label: 'Pink Salt', href: '/products/himalayan-pink-salt' },
+      { label: 'Peri Peri', href: '/products/peri-peri' },
+      { label: 'Cream & Onion', href: '/products/cream-onion' },
+      { label: 'Achari & Mint', href: '/products/achari' },
     ],
   },
   {
     title: 'DISCOVER',
     links: [
-      { label: 'Why Bhumiik?', href: '#why-bhumlik' },
-      { label: 'Find Your Flavour', href: '#flavors' },
-      { label: 'Customer Reviews', href: '#reviews' },
-      { label: 'FAQs', href: '#faq' },
+      { label: 'Why Bhumiik?', href: '/#why-bhumiik' },
+      { label: 'Find Your Flavour', href: '/#flavors' },
+      { label: 'Customer Reviews', href: '/#testimonials' },
+      { label: 'FAQs', href: '/#faq' },
     ],
   },
   {
     title: 'SUPPORT',
     links: [
       { label: 'Contact Us', href: 'mailto:hello@bhumiik.com' },
-      { label: 'Bulk Orders', href: '#bulk-order' },
-      { label: 'Shipping & Returns', href: '#faq' },
-      { label: 'Our Farmers', href: '#why-bhumlik' },
+      { label: 'Bulk Orders', href: '/#bulk-order' },
+      { label: 'Shipping & Returns', href: '/#faq' },
+      { label: 'Our Farmers', href: '/#why-bhumiik' },
     ],
   },
   {
     title: 'LEGAL',
     links: [
-      { label: 'Privacy Policy', href: '#home' },
-      { label: 'Terms & Conditions', href: '#home' },
-      { label: 'Shipping Policy', href: '#faq' },
-      { label: 'Refund Policy', href: '#faq' },
+      { label: 'Privacy Policy', href: '/' },
+      { label: 'Terms & Conditions', href: '/' },
+      { label: 'Shipping Policy', href: '/#faq' },
+      { label: 'Refund Policy', href: '/#faq' },
     ],
   },
 ]
@@ -68,8 +68,15 @@ const SOCIAL_ITEMS = [
   { label: 'X', href: 'https://x.com', text: 'X' },
 ]
 
-export function Footer() {
+export function Footer({ onNavigate }) {
   const footerRef = useRef(null)
+
+  function handleFooterLink(e, href) {
+    if (onNavigate && href.startsWith('/')) {
+      e.preventDefault()
+      onNavigate(href)
+    }
+  }
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -156,7 +163,12 @@ export function Footer() {
                 From the house of
               </p>
 
-              <a href="#home" aria-label="Bhumiik Home" className="mb-3">
+              <a
+                href="/"
+                onClick={(e) => handleFooterLink(e, '/')}
+                aria-label="Bhumiik Home"
+                className="mb-3"
+              >
                 <BhumiikLogo />
               </a>
 
@@ -203,6 +215,7 @@ export function Footer() {
                       <li key={link.label}>
                         <a
                           href={link.href}
+                          onClick={(e) => handleFooterLink(e, link.href)}
                           className="font-sf text-[13px] text-white/85 hover:text-white transition-colors"
                         >
                           {link.label}
