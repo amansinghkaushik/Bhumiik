@@ -59,12 +59,6 @@ export function ProductCard({
           <p className="font-inter font-normal text-[16px] leading-[24px] text-black">
             {product.tagline || product.description}
           </p>
-          <p className="font-inter font-medium text-[16px] leading-[24px]">
-            <span className="text-[#05350d]">{product.stars}</span>
-            <span className="ml-2 text-[#536558] underline decoration-solid">
-              ({product.reviews} reviews)
-            </span>
-          </p>
         </div>
 
         <div className="flex flex-col gap-[16px]">

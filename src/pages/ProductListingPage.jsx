@@ -11,7 +11,6 @@ const SORT_OPTIONS = [
   { id: 'featured', label: 'Featured' },
   { id: 'price-asc', label: 'Price: Low to High' },
   { id: 'price-desc', label: 'Price: High to Low' },
-  { id: 'rating', label: 'Top Rated' },
 ]
 
 export function ProductListingPage({
@@ -68,9 +67,6 @@ export function ProductListingPage({
     }
     if (sortBy === 'price-desc') {
       return [...base].sort((a, b) => b.price - a.price)
-    }
-    if (sortBy === 'rating') {
-      return [...base].sort((a, b) => b.rating - a.rating)
     }
     return base
   }, [activeCategory, searchQuery, sortBy])

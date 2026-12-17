@@ -238,14 +238,6 @@ export function ProductDetailPage({
               <p className="mt-3 font-inter font-semibold text-[19px] text-[#05350d]">
                 {product.tagline}
               </p>
-              <div className="mt-2.5 flex items-center gap-2.5 font-inter text-[15px]">
-                <span className="text-[#05350d] font-medium">
-                  {product.stars}
-                </span>
-                <span className="text-[#536558] font-medium">
-                  {product.rating} · ({product.reviews} customer reviews)
-                </span>
-              </div>
             </div>
 
             <p className="pdp-reveal font-sf font-normal text-[16.5px] leading-[1.55] text-[#28402e]">

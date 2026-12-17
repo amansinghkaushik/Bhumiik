@@ -23,7 +23,7 @@ import { StaggeredHeading } from './StaggeredHeading'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const PAGE_SIZE = 4
+const PAGE_SIZE = 3
 const FLIP_COOLDOWN_MS = 450
 const AUTO_ROTATE_MS = 4500
 
@@ -42,125 +42,36 @@ const REAL_AVATARS = [
   avatar12Img,
 ]
 
+// Real customer reviews, as published on bhumiik.com
 const INITIAL_REVIEWS = [
   {
-    id: 'jenny-wilson',
+    id: 'preet-katara',
     quote:
-      'Finally, a roasted snack that actually tastes homemade. The olive oil pink salt makhana is ridiculously crisp without leaving greasy fingers.',
-    author: 'Jenny Wilson',
-    stars: '★★★★★',
-    avatar: jennyWilsonImg,
+      'My search for a clean and guilt-free snack ended with Bhumiik. Their Makhana is light, crunchy, and really good.',
+    author: 'Preet Katara',
+    stars: '',
+    avatar: null,
     variant: 'default',
   },
   {
-    id: 'rohan-mehta',
+    id: 'aman-tyagi',
     quote:
-      'Replaced my evening chips completely. Light, airy, and the peri-peri seasoning clings evenly instead of sinking to the bottom of the bag.',
-    author: 'Rohan Mehta',
-    stars: '★★★★★',
-    avatar: avatar2Img,
+      'These are now my go-to snacks for a movie night. Way better than other snacks and delightfully tasty.',
+    author: 'Aman Tyagi',
+    stars: '',
+    avatar: null,
     variant: 'widePadding',
   },
   {
-    id: 'ananya-kapoor',
+    id: 'madhukar-shroti',
     quote:
-      'Gave a pouch to my toddler and ended up finishing the rest myself during a work call. Zero palm oil and clean ingredients really show.',
-    author: 'Ananya Kapoor',
-    stars: '★★★★★',
-    avatar: avatar3Img,
-    variant: 'altQuote',
-  },
-  {
-    id: 'vikram-nair',
-    quote:
-      'Cream and onion on slow-roasted makhana hits differently. Stays crunchy right down to the very last lotus seed in the pouch.',
-    author: 'Vikram Nair',
-    stars: '★★★★☆',
-    avatar: avatar4Img,
-    variant: 'default',
-  },
-  {
-    id: 'priya-iyer',
-    quote:
-      'Our whole office keeps Bhumiik jars at our desks now. It satisfies that 4 PM savoury craving with none of the post-snack heaviness.',
-    author: 'Priya Iyer',
-    stars: '★★★★★',
-    avatar: avatar5Img,
-    variant: 'widePadding',
-  },
-  {
-    id: 'kabir-malhotra',
-    quote:
-      'Packed four bags for a long flight to Bengaluru and wished I had brought eight. Bold achari tang without an artificial aftertaste.',
-    author: 'Kabir Malhotra',
-    stars: '★★★★★',
-    avatar: avatar6Img,
-    variant: 'altQuote',
-  },
-  {
-    id: 'meera-deshmukh',
-    quote:
-      'Mint makhana is refreshingly different—cool herbs balanced with roasted crunch. Easily my go-to pairing with afternoon masala chai.',
-    author: 'Meera Deshmukh',
-    stars: '★★★★★',
-    avatar: avatar7Img,
-    variant: 'default',
-  },
-  {
-    id: 'arjun-chatterjee',
-    quote:
-      'You can tell the Mithila seeds are jumbo-grade before you even taste them. Every pop is whole, tender inside, and toasted just right.',
-    author: 'Arjun Chatterjee',
-    stars: '★★★★★',
-    avatar: avatar8Img,
-    variant: 'widePadding',
-  },
-  {
-    id: 'simran-gill',
-    quote:
-      'As someone watching gluten and heavy seed oils, finding tangy tomato puffs roasted solely in cold-pressed olive oil felt like a win.',
-    author: 'Simran Gill',
-    stars: '★★★★☆',
-    avatar: avatar9Img,
-    variant: 'altQuote',
-  },
-  {
-    id: 'devansh-joshi',
-    quote:
-      'My parents are picky about traditional makhana and even they approved of the salt and pepper roast. Pure roasted aroma, nothing fake.',
-    author: 'Devansh Joshi',
-    stars: '★★★★★',
-    avatar: avatar10Img,
-    variant: 'default',
-  },
-  {
-    id: 'tanya-verma',
-    quote:
-      'Ordered the flavour variety box for movie night—everyone picked a favourite and the bowls were empty before the interval.',
-    author: 'Tanya Verma',
-    stars: '★★★★★',
-    avatar: avatar11Img,
-    variant: 'widePadding',
-  },
-  {
-    id: 'siddharth-rao',
-    quote:
-      'Consistent quality across every restock. Light enough after dinner yet flavourful enough that you never miss fried namkeen.',
-    author: 'Siddharth Rao',
-    stars: '★★★★★',
-    avatar: avatar12Img,
+      'My kids absolutely love it, and I am happy that they are eating something that is actually healthy.',
+    author: 'Madhukar Shroti',
+    stars: '',
+    avatar: null,
     variant: 'altQuote',
   },
 ]
-
-function shuffleReviews(list) {
-  const copy = [...list]
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[copy[i], copy[j]] = [copy[j], copy[i]]
-  }
-  return copy
-}
 
 function getPageItems(reviews, pageIndex) {
   const safeLen = reviews.length
@@ -224,21 +135,34 @@ function ReviewCardFace({ item, isBackFace, ariaHidden }) {
 
       {/* Author footer */}
       <div className="flex gap-[12px] items-center">
-        <div className="rounded-[44px] shrink-0 size-[63px] overflow-hidden bg-[#a7d4b1]">
-          <img
-            src={item.avatar}
-            alt={item.author}
-            loading="lazy"
-            className="size-full object-cover"
-          />
+        <div className="rounded-[44px] shrink-0 size-[63px] overflow-hidden bg-[#a7d4b1] flex items-center justify-center">
+          {item.avatar ? (
+            <img
+              src={item.avatar}
+              alt={item.author}
+              loading="lazy"
+              className="size-full object-cover"
+            />
+          ) : (
+            <span aria-hidden="true" className="font-sf font-semibold text-[22px] text-[#05350d]">
+              {item.author
+                .split(' ')
+                .map((w) => w[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase()}
+            </span>
+          )}
         </div>
         <div className="flex flex-col gap-[7px] items-start min-w-[135px]">
           <p className="font-sf font-semibold text-[21px] leading-none tracking-[-0.03em] text-black whitespace-nowrap">
             {item.author}
           </p>
-          <p className="font-inter font-medium text-[16px] leading-[24px] text-[#05350d]">
-            {item.stars}
-          </p>
+          {item.stars ? (
+            <p className="font-inter font-medium text-[16px] leading-[24px] text-[#05350d]">
+              {item.stars}
+            </p>
+          ) : null}
         </div>
       </div>
     </article>
@@ -246,7 +170,7 @@ function ReviewCardFace({ item, isBackFace, ariaHidden }) {
 }
 
 export function HappyCustomersSection() {
-  const [reviews, setReviews] = useState(() => shuffleReviews(INITIAL_REVIEWS))
+  const [reviews, setReviews] = useState(() => INITIAL_REVIEWS)
   const [slotFlips, setSlotFlips] = useState([0, 0, 0, 0])
   const [slotFrontPages, setSlotFrontPages] = useState([0, 0, 0, 0])
   const [slotBackPages, setSlotBackPages] = useState([1, 1, 1, 1])
@@ -436,13 +360,13 @@ export function HappyCustomersSection() {
               className="font-atelier text-[#05350d] text-[44px] sm:text-[54px] lg:text-[62px] leading-[1.03] tracking-[-0.02em] w-full"
             />
             <p className="font-inter font-normal text-[#737874] text-[14px] leading-[20px] max-w-[262px]">
-              Real reviews from everyday snackers across India.
+              What people say after their first pouch.
             </p>
           </div>
 
           <div
             ref={controlsRef}
-            className="flex gap-[16px] items-center shrink-0"
+            className={`flex gap-[16px] items-center shrink-0 ${totalPages > 1 ? '' : 'invisible'}`}
           >
             <span className="font-inter font-medium text-[13px] tracking-[0.04em] text-[#737874] tabular-nums mr-1">
               {String(activePage + 1).padStart(2, '0')} /{' '}
@@ -452,7 +376,7 @@ export function HappyCustomersSection() {
             <button
               type="button"
               onClick={() => handleFlipStep(-1)}
-              aria-label="Previous 4 customer reviews"
+              aria-label="Previous customer reviews"
               className="customers-nav-btn border-2 border-[#7c8b80] hover:border-[#05350d] hover:bg-[#d1ead6]/40 transition-colors rounded-[33px] size-[61px] flex items-center justify-center cursor-pointer shrink-0"
             >
               <span className="relative size-[18px]">
@@ -470,7 +394,7 @@ export function HappyCustomersSection() {
             <button
               type="button"
               onClick={() => handleFlipStep(1)}
-              aria-label="Next 4 customer reviews"
+              aria-label="Next customer reviews"
               className="customers-nav-btn border-2 border-[#7c8b80] hover:border-[#05350d] hover:bg-[#d1ead6]/40 transition-colors rounded-[33px] size-[61px] flex items-center justify-center cursor-pointer shrink-0"
             >
               <span className="relative size-[18px]">
@@ -487,10 +411,10 @@ export function HappyCustomersSection() {
           </div>
         </div>
 
-        {/* 4-Card Flippable Grid */}
+        {/* Flippable review grid */}
         <div
           ref={gridRef}
-          className="mt-12 lg:mt-[71px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[12px]"
+          className="mt-12 lg:mt-[71px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[12px]"
         >
           {Array.from({ length: PAGE_SIZE }, (_, slotIdx) => {
             const flipVal = slotFlips[slotIdx]
@@ -542,9 +466,10 @@ export function HappyCustomersSection() {
           <button
             type="button"
             onClick={() => handleFlipStep(1)}
+            hidden={totalPages <= 1}
             className="customers-action-btn group border border-black rounded-[33px] h-[48px] px-[16px] py-[12px] inline-flex items-center justify-center gap-[4px] font-inter font-medium text-[14px] leading-[20px] text-black hover:bg-black hover:text-white transition-colors cursor-pointer"
           >
-            <span>Show next 4 reviews</span>
+            <span>Show more reviews</span>
             <img
               src={arrowRightIcon}
               alt=""
